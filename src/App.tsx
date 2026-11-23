@@ -103,7 +103,7 @@ export default function App() {
   const STORAGE_KEY_LINE_IDLE = 'oec_line_idle_sheet_v1';
   const STORAGE_KEY_SUMMARY_PERF = 'oec_summary_perf_v1';
   const STORAGE_KEY_OCT_SEEDED = 'oec_oct_2026_seeded_v1';
-  const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v4';
+  const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v5';
   const STORAGE_KEY_SEP_SEEDED = 'oec_sep_2026_full_v2';
   const STORAGE_KEY_AUG_SEEDED = 'oec_aug_2026_seeded_v1';
   const STORAGE_KEY_JUL_SEEDED = 'oec_jul_2026_seeded_v1';
@@ -133,8 +133,8 @@ export default function App() {
   const hasFullNovemberData = (entry?: { days?: DayColumn[]; lines?: LineOECData[] }) => {
     return Boolean(
       entry?.days?.some(d => d.day === 2) &&
-      entry?.days?.some(d => d.day === 17) &&
-      entry?.days?.some(d => d.day === 18) &&
+      entry?.days?.some(d => d.day === 19) &&
+      entry?.days?.some(d => d.day === 22) &&
       hasPeriodActualData(entry)
     );
   };
@@ -290,8 +290,8 @@ export default function App() {
       (m01 && (m01.upphLineA < 5 || m01.upphLineB < 5)) ||
       (m07 && m07.upphLineB < 5) ||
       (m09 && (m09.prodLineA === 58976 || m09.upphLineA < 5 || m09.upphLineB < 5)) ||
-      !novMatrix?.days?.some(d => d.day === 18) ||
-      (m11 && (m11.prodLineA === 42340 || m11.prodLineA === 49536))
+      !novMatrix?.days?.some(d => d.day === 22) ||
+      (m11 && (m11.prodLineA === 42340 || m11.prodLineA === 49536 || m11.prodLineA === 52919))
     );
   };
 
@@ -349,7 +349,8 @@ export default function App() {
       (r09 && (r09.lineAUpph < 5 || r09.targetUpph < 5 || r09.totalAct === 101779)) ||
       (r11 &&
         ((r11.totalPlan === 71984 && (r11.totalAct === 60920 || r11.totalAct === 69649)) ||
-          (r11.totalPlan === 83627 && r11.totalAct === 81197)))
+          (r11.totalPlan === 83627 && r11.totalAct === 81197) ||
+          (r11.totalPlan === 90624 && r11.totalAct === 86540)))
     );
   };
 
@@ -394,7 +395,10 @@ export default function App() {
                 existing.lineAPlan === 44783) ||
               (existing.lineAAct === 49536 &&
                 existing.lineBAct === 31661 &&
-                existing.lineAPlan === 51493))))
+                existing.lineAPlan === 51493) ||
+              (existing.lineAAct === 52919 &&
+                existing.lineBAct === 33621 &&
+                existing.lineAPlan === 56384))))
       ) {
         map.set(mKey, initRow);
       }
@@ -650,7 +654,8 @@ export default function App() {
           } else if (
             (parsed[idx].totalPlan === 71984 &&
               (parsed[idx].totalAct === 60920 || parsed[idx].totalAct === 69649)) ||
-            (parsed[idx].totalPlan === 83627 && parsed[idx].totalAct === 81197)
+            (parsed[idx].totalPlan === 83627 && parsed[idx].totalAct === 81197) ||
+            (parsed[idx].totalPlan === 90624 && parsed[idx].totalAct === 86540)
           ) {
             parsed = parsed.map((r, i) => (i === idx ? initNov : r));
           }
@@ -1136,7 +1141,8 @@ export default function App() {
               ? mergedSummary.map(r =>
                   r.period === '2026-11' &&
                   ((r.totalPlan === 71984 && (r.totalAct === 60920 || r.totalAct === 69649)) ||
-                    (r.totalPlan === 83627 && r.totalAct === 81197))
+                    (r.totalPlan === 83627 && r.totalAct === 81197) ||
+                    (r.totalPlan === 90624 && r.totalAct === 86540))
                     ? initNovSummary
                     : r
                 )
