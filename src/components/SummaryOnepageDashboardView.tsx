@@ -467,7 +467,7 @@ export const SummaryOnepageDashboardView: React.FC<SummaryOnepageDashboardViewPr
 
   const scopeLabel =
     scope === 'YTD'
-      ? t(`ภาพรวมสะสมทั้งปี ${year} (ม.ค.–พ.ย.)`, `YTD Cumulative ${year} (Jan–Nov)`, `${year}年 全年累计汇总 (1月–11月)`)
+      ? t(`ภาพรวมสะสมทั้งปี ${year} (ม.ค.–ธ.ค.)`, `YTD Cumulative ${year} (Jan–Dec)`, `${year}年 全年累计汇总 (1月–12月)`)
       : formatPeriodLabel(year, scope, language);
 
   const openActionsCount = actionItems.filter(a => a.status !== 'Resolved').length;
@@ -1510,15 +1510,15 @@ export const SummaryOnepageDashboardView: React.FC<SummaryOnepageDashboardViewPr
         </div>
       </section>
 
-      {/* Consolidated Monthly Performance Ledger (2026-01 .. 2026-11) */}
+      {/* Consolidated Monthly Performance Ledger (2026-01 .. 2026-12) */}
       <section className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-2xs">
         <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">
               {t(
                 'ตารางสรุปผลการดำเนินงานรายเดือนครบทุกมิติ (Consolidated Monthly Ledger)',
-                'Consolidated Monthly Operations Ledger (Jan – Nov)',
-                '全维度月度运营绩效总账表 (1月 – 11月)'
+                'Consolidated Monthly Operations Ledger (Jan – Dec)',
+                '全维度月度运营绩效总账表 (1月 – 12月)'
               )}
             </h3>
             <p className="text-[11px] text-slate-500">

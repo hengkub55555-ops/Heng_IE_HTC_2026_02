@@ -42,6 +42,8 @@ import {
   INITIAL_OCT_2026_LINES,
   INITIAL_NOV_2026_DAYS,
   INITIAL_NOV_2026_LINES,
+  INITIAL_DEC_2026_DAYS,
+  INITIAL_DEC_2026_LINES,
   INITIAL_PERIOD_DATA,
   INITIAL_ACTION_ITEMS,
   INITIAL_MONTHLY_EFFICIENCY,
@@ -103,7 +105,8 @@ export default function App() {
   const STORAGE_KEY_LINE_IDLE = 'oec_line_idle_sheet_v1';
   const STORAGE_KEY_SUMMARY_PERF = 'oec_summary_perf_v1';
   const STORAGE_KEY_OCT_SEEDED = 'oec_oct_2026_seeded_v1';
-  const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v5';
+  const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v6';
+  const STORAGE_KEY_DEC_SEEDED = 'oec_dec_2026_seeded_v2';
   const STORAGE_KEY_SEP_SEEDED = 'oec_sep_2026_full_v2';
   const STORAGE_KEY_AUG_SEEDED = 'oec_aug_2026_seeded_v1';
   const STORAGE_KEY_JUL_SEEDED = 'oec_jul_2026_seeded_v1';
@@ -133,8 +136,18 @@ export default function App() {
   const hasFullNovemberData = (entry?: { days?: DayColumn[]; lines?: LineOECData[] }) => {
     return Boolean(
       entry?.days?.some(d => d.day === 2) &&
-      entry?.days?.some(d => d.day === 19) &&
       entry?.days?.some(d => d.day === 22) &&
+      entry?.days?.some(d => d.day === 30) &&
+      hasPeriodActualData(entry)
+    );
+  };
+
+  const hasFullDecemberData = (entry?: { days?: DayColumn[]; lines?: LineOECData[] }) => {
+    return Boolean(
+      entry?.days?.some(d => d.day === 1) &&
+      entry?.days?.some(d => d.day === 2) &&
+      entry?.days?.some(d => d.day === 5) &&
+      entry?.days?.some(d => d.day === 7) &&
       hasPeriodActualData(entry)
     );
   };
@@ -272,14 +285,16 @@ export default function App() {
   };
 
   const isStaleUpphSheet = (sheet?: UpphSheetData): boolean => {
-    if (!sheet || !sheet.monthlyData || sheet.monthlyData.length < 11 || !sheet.periodMatrices) {
+    if (!sheet || !sheet.monthlyData || sheet.monthlyData.length < 12 || !sheet.periodMatrices) {
       return true;
     }
     const m01 = sheet.monthlyData.find(m => m.month === '2026-01');
     const m07 = sheet.monthlyData.find(m => m.month === '2026-07');
     const m09 = sheet.monthlyData.find(m => m.month === '2026-09');
     const m11 = sheet.monthlyData.find(m => m.month === '2026-11');
+    const m12 = sheet.monthlyData.find(m => m.month === '2026-12');
     const novMatrix = sheet.periodMatrices['2026-11'];
+    const decMatrix = sheet.periodMatrices['2026-12'];
     const hasOldTarget = Boolean(
       sheet.lines?.some(l =>
         Object.values(l.targetUpph || {}).some(v => v !== null && v !== undefined && v > 0 && v < 5)
@@ -290,8 +305,14 @@ export default function App() {
       (m01 && (m01.upphLineA < 5 || m01.upphLineB < 5)) ||
       (m07 && m07.upphLineB < 5) ||
       (m09 && (m09.prodLineA === 58976 || m09.upphLineA < 5 || m09.upphLineB < 5)) ||
-      !novMatrix?.days?.some(d => d.day === 22) ||
-      (m11 && (m11.prodLineA === 42340 || m11.prodLineA === 49536 || m11.prodLineA === 52919))
+      !novMatrix?.days?.some(d => d.day === 30) ||
+      !decMatrix?.days?.some(d => d.day === 7) ||
+      (m11 &&
+        (m11.prodLineA === 42340 ||
+          m11.prodLineA === 49536 ||
+          m11.prodLineA === 52919 ||
+          m11.prodLineA === 64104)) ||
+      (m12 && m12.prodLineA === 5113 && m12.prodLineB === 3861)
     );
   };
 
@@ -338,19 +359,23 @@ export default function App() {
   };
 
   const isStaleSummaryUpph = (rows?: SummaryPerformanceRow[]): boolean => {
-    if (!rows || rows.length < 11) return true;
+    if (!rows || rows.length < 12) return true;
     const r01 = rows.find(r => r.period === '2026-01');
     const r07 = rows.find(r => r.period === '2026-07');
     const r09 = rows.find(r => r.period === '2026-09');
     const r11 = rows.find(r => r.period === '2026-11');
+    const r12 = rows.find(r => r.period === '2026-12');
     return Boolean(
+      !r12 ||
       (r01 && (r01.lineAUpph < 5 || r01.targetUpph < 5)) ||
       (r07 && (r07.lineBUpph < 5 || r07.targetUpph < 5)) ||
       (r09 && (r09.lineAUpph < 5 || r09.targetUpph < 5 || r09.totalAct === 101779)) ||
       (r11 &&
         ((r11.totalPlan === 71984 && (r11.totalAct === 60920 || r11.totalAct === 69649)) ||
           (r11.totalPlan === 83627 && r11.totalAct === 81197) ||
-          (r11.totalPlan === 90624 && r11.totalAct === 86540)))
+          (r11.totalPlan === 90624 && r11.totalAct === 86540) ||
+          (r11.totalPlan === 109969 && r11.totalAct === 104380))) ||
+      (r12 && r12.totalPlan === 22659 && r12.totalAct === 8974)
     );
   };
 
@@ -361,8 +386,13 @@ export default function App() {
     targetUpphSheet: UpphSheetData = INITIAL_UPPH_SHEET_DATA
   ): SummaryPerformanceRow[] => {
     if (isStaleSummaryUpph(rows)) {
+      let baseRows = rows.length >= 11 ? [...rows] : INITIAL_SUMMARY_PERFORMANCE_DATA;
+      const initDec = INITIAL_SUMMARY_PERFORMANCE_DATA.find(r => r.period === '2026-12');
+      if (initDec && !baseRows.some(r => r.period === '2026-12')) {
+        baseRows = [...baseRows, initDec];
+      }
       return syncSummaryPerformanceWithOecAndUpph(
-        rows.length >= 11 ? rows : INITIAL_SUMMARY_PERFORMANCE_DATA,
+        baseRows,
         targetPeriodData,
         targetMonthlyEff,
         targetUpphSheet
@@ -374,7 +404,7 @@ export default function App() {
   const mergeMonthlyWithRecentDefaults = (rows: MonthlyEfficiencyRow[]): MonthlyEfficiencyRow[] => {
     const map = new Map<string, MonthlyEfficiencyRow>();
     rows.forEach(r => map.set(r.month, r));
-    ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].forEach(mKey => {
+    ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'].forEach(mKey => {
       const initRow = INITIAL_MONTHLY_EFFICIENCY.find(r => r.month === mKey);
       const existing = map.get(mKey);
       if (
@@ -398,7 +428,14 @@ export default function App() {
                 existing.lineAPlan === 51493) ||
               (existing.lineAAct === 52919 &&
                 existing.lineBAct === 33621 &&
-                existing.lineAPlan === 56384))))
+                existing.lineAPlan === 56384) ||
+              (existing.lineAAct === 64104 &&
+                existing.lineBAct === 40276 &&
+                existing.lineAPlan === 69085))) ||
+          (mKey === '2026-12' &&
+            existing.lineAAct === 5113 &&
+            existing.lineBAct === 3861 &&
+            existing.lineAPlan === 14014))
       ) {
         map.set(mKey, initRow);
       }
@@ -504,6 +541,9 @@ export default function App() {
         }
         if (!hasFullNovemberData(next['2026-11'])) {
           next['2026-11'] = INITIAL_PERIOD_DATA['2026-11'];
+        }
+        if (!hasFullDecemberData(next['2026-12'])) {
+          next['2026-12'] = INITIAL_PERIOD_DATA['2026-12'];
         }
         return next;
       }
@@ -655,9 +695,19 @@ export default function App() {
             (parsed[idx].totalPlan === 71984 &&
               (parsed[idx].totalAct === 60920 || parsed[idx].totalAct === 69649)) ||
             (parsed[idx].totalPlan === 83627 && parsed[idx].totalAct === 81197) ||
-            (parsed[idx].totalPlan === 90624 && parsed[idx].totalAct === 86540)
+            (parsed[idx].totalPlan === 90624 && parsed[idx].totalAct === 86540) ||
+            (parsed[idx].totalPlan === 109969 && parsed[idx].totalAct === 104380)
           ) {
             parsed = parsed.map((r, i) => (i === idx ? initNov : r));
+          }
+        }
+        const initDec = INITIAL_SUMMARY_PERFORMANCE_DATA.find(r => r.period === '2026-12');
+        if (initDec) {
+          const idx = parsed.findIndex(r => r.period === '2026-12');
+          if (idx === -1) {
+            parsed = [...parsed, initDec];
+          } else if (parsed[idx].totalPlan === 22659 && parsed[idx].totalAct === 8974) {
+            parsed = parsed.map((r, i) => (i === idx ? initDec : r));
           }
         }
         return mergeSummaryWithUpphDefaults(parsed, periodData, monthlyEfficiency, upphSheet);
@@ -927,6 +977,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY_OCT_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_NOV_SEEDED, '1');
+      localStorage.setItem(STORAGE_KEY_DEC_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_SEP_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_AUG_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_JUL_SEEDED, '1');
@@ -940,7 +991,7 @@ export default function App() {
       // ignore
     }
 
-    // Seed initial data to cloud if new, or inject/upgrade Jan..Nov 2026 periods if cloud doc predates them
+    // Seed initial data to cloud if new, or inject/upgrade Jan..Dec 2026 periods if cloud doc predates them
     initOrSeedCloudData({
       lines,
       days,
@@ -965,10 +1016,11 @@ export default function App() {
         const cloudHasFullSep = hasFullSeptemberData(cloudData.periodData?.['2026-09']);
         const cloudHasOct = hasPeriodActualData(cloudData.periodData?.['2026-10']);
         const cloudHasNov = hasFullNovemberData(cloudData.periodData?.['2026-11']);
+        const cloudHasDec = hasFullDecemberData(cloudData.periodData?.['2026-12']);
         const cloudHasStaleUpph =
           isStaleUpphSheet(cloudData.upphSheet) || isStaleSummaryUpph(cloudData.summaryPerformance);
 
-        if (!cloudHasFullJan || !cloudHasFullFeb || !cloudHasFullMar || !cloudHasFullApr || !cloudHasFullMay || !cloudHasFullJun || !cloudHasFullJul || !cloudHasFullAug || !cloudHasFullSep || !cloudHasOct || !cloudHasNov || cloudHasStaleUpph) {
+        if (!cloudHasFullJan || !cloudHasFullFeb || !cloudHasFullMar || !cloudHasFullApr || !cloudHasFullMay || !cloudHasFullJun || !cloudHasFullJul || !cloudHasFullAug || !cloudHasFullSep || !cloudHasOct || !cloudHasNov || !cloudHasDec || cloudHasStaleUpph) {
           const mergedPeriodData: PeriodStorageState = {
             ...(cloudData.periodData || {}),
             '2026-01': cloudHasFullJan
@@ -1004,6 +1056,9 @@ export default function App() {
             '2026-11': cloudHasNov
               ? cloudData.periodData!['2026-11']
               : INITIAL_PERIOD_DATA['2026-11'],
+            '2026-12': cloudHasDec
+              ? cloudData.periodData!['2026-12']
+              : INITIAL_PERIOD_DATA['2026-12'],
           };
 
           const baseEff = cloudData.monthlyEfficiency?.length
@@ -1011,7 +1066,7 @@ export default function App() {
             : INITIAL_MONTHLY_EFFICIENCY;
           const effMap = new Map<string, MonthlyEfficiencyRow>();
           baseEff.forEach(r => effMap.set(r.month, r));
-          ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].forEach(mKey => {
+          ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'].forEach(mKey => {
             const initRow = INITIAL_MONTHLY_EFFICIENCY.find(r => r.month === mKey);
             if (
               initRow &&
@@ -1026,6 +1081,7 @@ export default function App() {
                 (mKey === '2026-09' && !cloudHasFullSep) ||
                 (mKey === '2026-10' && !cloudHasOct) ||
                 (mKey === '2026-11' && !cloudHasNov) ||
+                (mKey === '2026-12' && !cloudHasDec) ||
                 !effMap.has(mKey))
             ) {
               effMap.set(mKey, initRow);
@@ -1142,11 +1198,22 @@ export default function App() {
                   r.period === '2026-11' &&
                   ((r.totalPlan === 71984 && (r.totalAct === 60920 || r.totalAct === 69649)) ||
                     (r.totalPlan === 83627 && r.totalAct === 81197) ||
-                    (r.totalPlan === 90624 && r.totalAct === 86540))
+                    (r.totalPlan === 90624 && r.totalAct === 86540) ||
+                    (r.totalPlan === 109969 && r.totalAct === 104380))
                     ? initNovSummary
                     : r
                 )
               : [...mergedSummary, initNovSummary];
+          }
+          const initDecSummary = INITIAL_SUMMARY_PERFORMANCE_DATA.find(r => r.period === '2026-12');
+          if (initDecSummary) {
+            mergedSummary = mergedSummary.some(r => r.period === '2026-12')
+              ? mergedSummary.map(r =>
+                  r.period === '2026-12' && r.totalPlan === 22659 && r.totalAct === 8974
+                    ? initDecSummary
+                    : r
+                )
+              : [...mergedSummary, initDecSummary];
           }
 
           const mergedExtraSheets =
@@ -1242,7 +1309,7 @@ export default function App() {
       (cloudData) => {
         setIsOnline(true);
         setLastSyncTime(new Date());
-        // Skip pre-migration snapshots that do not yet contain full 2026-01 through 2026-09 or full 2026-11
+        // Skip pre-migration snapshots that do not yet contain full 2026-01 through 2026-12
         if (
           !hasFullJanuaryData(cloudData.periodData?.['2026-01']) ||
           !hasFullFebruaryData(cloudData.periodData?.['2026-02']) ||
@@ -1254,6 +1321,7 @@ export default function App() {
           !hasFullAugustData(cloudData.periodData?.['2026-08']) ||
           !hasFullSeptemberData(cloudData.periodData?.['2026-09']) ||
           !hasFullNovemberData(cloudData.periodData?.['2026-11']) ||
+          !hasFullDecemberData(cloudData.periodData?.['2026-12']) ||
           isStaleUpphSheet(cloudData.upphSheet)
         ) {
           return;
@@ -1438,6 +1506,10 @@ export default function App() {
       if (updatedPeriodData[newPeriodKey]) {
         setLines(updatedPeriodData[newPeriodKey].lines);
         setDays(updatedPeriodData[newPeriodKey].days);
+      } else if (newPeriodKey === '2026-12') {
+        setLines(INITIAL_DEC_2026_LINES);
+        setDays(INITIAL_DEC_2026_DAYS);
+        updatedPeriodData[newPeriodKey] = INITIAL_PERIOD_DATA['2026-12'];
       } else if (newPeriodKey === '2026-11') {
         setLines(INITIAL_NOV_2026_LINES);
         setDays(INITIAL_NOV_2026_DAYS);

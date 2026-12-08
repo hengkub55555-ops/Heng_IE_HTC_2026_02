@@ -74,6 +74,10 @@ export const MONTH_LINE_HEADCOUNT_DEFAULTS: Record<
     lineA: { onTheJob: 128, attendance: 119, targetUpph: 18.0 },
     lineB: { onTheJob: 97, attendance: 93, targetUpph: 15.0 },
   },
+  '2026-12': {
+    lineA: { onTheJob: 128, attendance: 119, targetUpph: 18.0 },
+    lineB: { onTheJob: 97, attendance: 93, targetUpph: 15.0 },
+  },
 };
 
 export const getLineDefaultsForMonth = (monthKey: string, prodLine: string) => {

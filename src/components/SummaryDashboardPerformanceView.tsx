@@ -933,7 +933,7 @@ export const SummaryDashboardPerformanceView: React.FC<SummaryDashboardPerforman
 
   const scopeLabel =
     scope === 'YTD'
-      ? t(`สะสมทั้งปี ${year} (ม.ค.–พ.ย.)`, `Full Year YTD ${year} (Jan–Nov)`, `${year}年 全年累计 (1–11月)`)
+      ? t(`สะสมทั้งปี ${year} (ม.ค.–ธ.ค.)`, `Full Year YTD ${year} (Jan–Dec)`, `${year}年 全年累计 (1–12月)`)
       : formatPeriodLabel(year, scope, language);
 
   return (
