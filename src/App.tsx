@@ -9,6 +9,8 @@ import { KpiCards } from './components/KpiCards';
 import { OecCharts } from './components/OecCharts';
 import { DailyMatrixTable } from './components/DailyMatrixTable';
 import { DailyTrendView } from './components/DailyTrendView';
+import { DailyEfficiencySummarySection } from './components/DailyEfficiencySummarySection';
+import { StandardCapacitySummarySection } from './components/StandardCapacitySummarySection';
 import { UphYtdSummarySection } from './components/UphYtdSummarySection';
 import { ImportModal } from './components/ImportModal';
 import { PresentationModal } from './components/PresentationModal';
@@ -51,6 +53,7 @@ import {
   INITIAL_UPPH_SHEET_DATA,
   INITIAL_LINE_IDLE_SHEET_DATA,
   INITIAL_SUMMARY_PERFORMANCE_DATA,
+  INITIAL_DEC_STANDARD_BENCHMARK,
 } from './data/initialData';
 import { 
   LineOECData, 
@@ -65,7 +68,8 @@ import {
   EditableCustomSheet,
   UpphSheetData,
   LineIdleSheetData,
-  SummaryPerformanceRow
+  SummaryPerformanceRow,
+  StandardCapacityBenchmarkData
 } from './types/oec';
 import { SummaryEfficiencyView } from './components/SummaryEfficiencyView';
 import { EditableWebSheetView } from './components/EditableWebSheetView';
@@ -80,6 +84,7 @@ import {
   syncUpphSheetWithDailyOec,
   syncSummaryPerformanceWithOecAndUpph,
 } from './utils/upphCalculator';
+import { buildAllMonthsStandardBenchmarks } from './utils/standardBenchmarkBuilder';
 import { 
   testFirestoreConnection, 
   subscribeToOecDashboard, 
@@ -104,6 +109,8 @@ export default function App() {
   const STORAGE_KEY_UPPH_SHEET = 'oec_upph_sheet_v1';
   const STORAGE_KEY_LINE_IDLE = 'oec_line_idle_sheet_v1';
   const STORAGE_KEY_SUMMARY_PERF = 'oec_summary_perf_v1';
+  const STORAGE_KEY_STD_BENCHMARK = 'oec_std_benchmark_v1';
+  const STORAGE_KEY_STD_BENCHMARKS_BY_PERIOD = 'oec_std_benchmarks_by_period_v1';
   const STORAGE_KEY_OCT_SEEDED = 'oec_oct_2026_seeded_v1';
   const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v6';
   const STORAGE_KEY_DEC_SEEDED = 'oec_dec_2026_seeded_v3';
@@ -727,6 +734,38 @@ export default function App() {
     return INITIAL_SUMMARY_PERFORMANCE_DATA;
   });
 
+  const [standardBenchmark, setStandardBenchmark] = useState<StandardCapacityBenchmarkData>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_STD_BENCHMARK);
+      if (saved) {
+        const parsed = JSON.parse(saved) as StandardCapacityBenchmarkData;
+        if (parsed && Array.isArray(parsed.days) && parsed.days.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return INITIAL_DEC_STANDARD_BENCHMARK;
+  });
+
+  const [standardBenchmarkOverrides, setStandardBenchmarkOverrides] = useState<
+    Record<string, StandardCapacityBenchmarkData>
+  >(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_STD_BENCHMARKS_BY_PERIOD);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, StandardCapacityBenchmarkData>;
+        if (parsed && typeof parsed === 'object') {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return {};
+  });
+
   const [filters, setFilters] = useState<OECFilterState>({
     plant: 'ทั้งหมด',
     year: 2026,
@@ -890,6 +929,36 @@ export default function App() {
     });
   }, [monthlyEfficiency, lines, days, activePeriodKey]);
 
+  // Live 12-Month Standard Capacity, Manpower & UPH Benchmarks ('2026-01'..'2026-12')
+  const benchmarksByPeriod = useMemo(() => {
+    const livePeriodData: PeriodStorageState = {
+      ...periodData,
+      [activePeriodKey]: {
+        lines,
+        days,
+        updatedAt: periodData[activePeriodKey]?.updatedAt,
+      },
+    };
+    return buildAllMonthsStandardBenchmarks(
+      livePeriodData,
+      dynamicMonthlyEfficiency,
+      upphSheet,
+      standardBenchmarkOverrides,
+      standardBenchmark,
+      filters.year
+    );
+  }, [
+    periodData,
+    activePeriodKey,
+    lines,
+    days,
+    dynamicMonthlyEfficiency,
+    upphSheet,
+    standardBenchmarkOverrides,
+    standardBenchmark,
+    filters.year,
+  ]);
+
   const [actionItems, setActionItems] = useState<ActionItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_ACTIONS);
@@ -932,6 +1001,9 @@ export default function App() {
         upphSheet: override?.upphSheet ?? upphSheet,
         lineIdleSheet: override?.lineIdleSheet ?? lineIdleSheet,
         summaryPerformance: override?.summaryPerformance ?? summaryPerformance,
+        standardBenchmark: override?.standardBenchmark ?? standardBenchmark,
+        standardBenchmarksByPeriod:
+          override?.standardBenchmarksByPeriod ?? standardBenchmarkOverrides,
       });
       setLastSyncTime(new Date());
       setIsOnline(true);
@@ -966,6 +1038,8 @@ export default function App() {
           upphSheet: currentUpphSheet ?? upphSheet,
           lineIdleSheet,
           summaryPerformance: currentSummaryPerf ?? summaryPerformance,
+          standardBenchmark,
+          standardBenchmarksByPeriod: standardBenchmarkOverrides,
         });
         setLastSyncTime(new Date());
         setIsOnline(true);
@@ -1012,6 +1086,8 @@ export default function App() {
       upphSheet,
       lineIdleSheet,
       summaryPerformance,
+      standardBenchmark,
+      standardBenchmarksByPeriod: standardBenchmarkOverrides,
     }).then(cloudData => {
       if (cloudData) {
         const cloudHasFullJan = hasFullJanuaryData(cloudData.periodData?.['2026-01']);
@@ -1258,6 +1334,12 @@ export default function App() {
           if (cloudData.lineIdleSheet && cloudData.lineIdleSheet.dailyRows) {
             setLineIdleSheet(cloudData.lineIdleSheet);
           }
+          if (cloudData.standardBenchmark && cloudData.standardBenchmark.days?.length) {
+            setStandardBenchmark(cloudData.standardBenchmark);
+          }
+          if (cloudData.standardBenchmarksByPeriod) {
+            setStandardBenchmarkOverrides(cloudData.standardBenchmarksByPeriod);
+          }
 
           // Persist updated 2026-01 through 2026-11 seeded data to Cloud Firestore once
           saveOecDashboardOnline({
@@ -1271,6 +1353,12 @@ export default function App() {
             upphSheet: mergedUpphSheet,
             lineIdleSheet: cloudData.lineIdleSheet && cloudData.lineIdleSheet.dailyRows ? cloudData.lineIdleSheet : lineIdleSheet,
             summaryPerformance: mergedSummary,
+            standardBenchmark:
+              cloudData.standardBenchmark && cloudData.standardBenchmark.days?.length
+                ? cloudData.standardBenchmark
+                : standardBenchmark,
+            standardBenchmarksByPeriod:
+              cloudData.standardBenchmarksByPeriod ?? standardBenchmarkOverrides,
           }).catch(err => console.warn('January 2026 cloud migration skipped:', err));
           return;
         }
@@ -1312,6 +1400,12 @@ export default function App() {
           setSummaryPerformance(
             mergeSummaryWithUpphDefaults(cloudData.summaryPerformance, cloudPeriods, cloudEff, mergedUpph)
           );
+        }
+        if (cloudData.standardBenchmark && cloudData.standardBenchmark.days?.length) {
+          setStandardBenchmark(cloudData.standardBenchmark);
+        }
+        if (cloudData.standardBenchmarksByPeriod) {
+          setStandardBenchmarkOverrides(cloudData.standardBenchmarksByPeriod);
         }
       }
     });
@@ -1391,6 +1485,12 @@ export default function App() {
               nextCloudUpph
             )
           );
+        }
+        if (cloudData.standardBenchmark && cloudData.standardBenchmark.days?.length) {
+          setStandardBenchmark(cloudData.standardBenchmark);
+        }
+        if (cloudData.standardBenchmarksByPeriod) {
+          setStandardBenchmarkOverrides(cloudData.standardBenchmarksByPeriod);
         }
       },
       (err) => {
@@ -1490,6 +1590,25 @@ export default function App() {
       console.error('Error saving summaryPerformance:', e);
     }
   }, [summaryPerformance]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_STD_BENCHMARK, JSON.stringify(standardBenchmark));
+    } catch (e) {
+      console.error('Error saving standardBenchmark:', e);
+    }
+  }, [standardBenchmark]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_STD_BENCHMARKS_BY_PERIOD,
+        JSON.stringify(standardBenchmarkOverrides)
+      );
+    } catch (e) {
+      console.error('Error saving standardBenchmarkOverrides:', e);
+    }
+  }, [standardBenchmarkOverrides]);
 
   const showToast = (message: string, type: 'success' | 'info' = 'success') => {
     setNotification({ message, type });
@@ -1742,6 +1861,8 @@ export default function App() {
       upphSheet: nextUpphSheet,
       lineIdleSheet,
       summaryPerformance: nextSummaryPerf,
+      standardBenchmark,
+      standardBenchmarksByPeriod: standardBenchmarkOverrides,
     });
 
     showToast(
@@ -2031,6 +2152,8 @@ export default function App() {
       setUpphSheet(INITIAL_UPPH_SHEET_DATA);
       setLineIdleSheet(INITIAL_LINE_IDLE_SHEET_DATA);
       setSummaryPerformance(INITIAL_SUMMARY_PERFORMANCE_DATA);
+      setStandardBenchmark(INITIAL_DEC_STANDARD_BENCHMARK);
+      setStandardBenchmarkOverrides({});
       setFilters(prev => ({ ...prev, year: 2026, month: '2026-01' }));
       setHasUnsavedChanges(false);
       localStorage.removeItem(STORAGE_KEY_LINES);
@@ -2042,6 +2165,8 @@ export default function App() {
       localStorage.removeItem(STORAGE_KEY_UPPH_SHEET);
       localStorage.removeItem(STORAGE_KEY_LINE_IDLE);
       localStorage.removeItem(STORAGE_KEY_SUMMARY_PERF);
+      localStorage.removeItem(STORAGE_KEY_STD_BENCHMARK);
+      localStorage.removeItem(STORAGE_KEY_STD_BENCHMARKS_BY_PERIOD);
       localStorage.setItem(STORAGE_KEY_OCT_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_NOV_SEEDED, '1');
       localStorage.setItem(STORAGE_KEY_SEP_SEEDED, '1');
@@ -2063,6 +2188,8 @@ export default function App() {
         upphSheet: INITIAL_UPPH_SHEET_DATA,
         lineIdleSheet: INITIAL_LINE_IDLE_SHEET_DATA,
         summaryPerformance: INITIAL_SUMMARY_PERFORMANCE_DATA,
+        standardBenchmark: INITIAL_DEC_STANDARD_BENCHMARK,
+        standardBenchmarksByPeriod: {},
       });
       showToast(
         t('รีเซ็ตข้อมูลกลับสู่ค่ามาตรฐานสำเร็จ', 'Reset to default baseline complete', '已恢复初始默认数据')
@@ -2292,6 +2419,25 @@ export default function App() {
     syncToCloud({ summaryPerformance: newRows });
   };
 
+  const handleUpdatePeriodBenchmark = (
+    periodKey: string,
+    newData: StandardCapacityBenchmarkData
+  ) => {
+    const nextOverrides = {
+      ...standardBenchmarkOverrides,
+      [periodKey]: newData,
+    };
+    setStandardBenchmarkOverrides(nextOverrides);
+    if (periodKey === '2026-12') {
+      setStandardBenchmark(newData);
+    }
+    setHasUnsavedChanges(true);
+    syncToCloud({
+      standardBenchmark: periodKey === '2026-12' ? newData : standardBenchmark,
+      standardBenchmarksByPeriod: nextOverrides,
+    });
+  };
+
   const handleUpdateActionItems = (newActions: ActionItem[]) => {
     setActionItems(newActions);
     syncToCloud({ actionItems: newActions });
@@ -2362,6 +2508,38 @@ export default function App() {
               overallUph={totals.uph}
               achievementRate={totals.achievementRate}
               totalWorkHours={totals.totalWorkHours}
+            />
+
+            {/* 12-Month Linked Standard Capacity, Manpower & UPH Benchmark */}
+            <StandardCapacitySummarySection
+              benchmarksByPeriod={benchmarksByPeriod}
+              onUpdatePeriodBenchmark={handleUpdatePeriodBenchmark}
+              isEditMode={isEditMode}
+              activePeriodKey={activePeriodKey}
+              globalMonthIsAll={filters.month === 'All'}
+              onSelectPeriod={(periodKey) => {
+                const [yPart] = periodKey.split('-');
+                handleFilterChange({
+                  ...filters,
+                  year: parseInt(yPart || String(filters.year), 10),
+                  month: periodKey,
+                });
+              }}
+            />
+
+            {/* Multi-Dimensional Daily Production & Efficiency Summary */}
+            <DailyEfficiencySummarySection
+              days={days}
+              lines={lines.filter(l => filters.plant === 'ทั้งหมด' || l.plant === filters.plant)}
+              activePeriodKey={activePeriodKey}
+              activePeriodLabel={formatPeriodLabel(filters.year, activePeriodKey, language)}
+              plantName={filters.plant === 'ทั้งหมด' ? 'HTC Ref(泰国冰箱)' : filters.plant}
+              selectedProdLine={filters.prodLine}
+              upphSheet={upphSheet}
+              lineIdleSheet={lineIdleSheet}
+              monthlyEfficiency={dynamicMonthlyEfficiency}
+              actionItems={actionItems}
+              onNavigateToSheet={(tab) => setActiveTab(tab)}
             />
 
             {/* YTD UPH Efficiency Summary: Combined 2 Lines & Split Line A / Line B */}
@@ -2496,18 +2674,48 @@ export default function App() {
           />
         ) : activeTab === 'daily-trend' ? (
           /* Sheet 2: Daily Trend Charts & Live Daily Data Recording Table */
-          <DailyTrendView
-            days={days}
-            lines={filteredLines}
+          <>
+            <StandardCapacitySummarySection
+              benchmarksByPeriod={benchmarksByPeriod}
+              onUpdatePeriodBenchmark={handleUpdatePeriodBenchmark}
+              isEditMode={isEditMode}
+              activePeriodKey={activePeriodKey}
+              globalMonthIsAll={filters.month === 'All'}
+              onSelectPeriod={(periodKey) => {
+                const [yPart] = periodKey.split('-');
+                handleFilterChange({
+                  ...filters,
+                  year: parseInt(yPart || String(filters.year), 10),
+                  month: periodKey,
+                });
+              }}
+            />
+            <DailyEfficiencySummarySection
+              days={days}
+              lines={lines.filter(l => filters.plant === 'ทั้งหมด' || l.plant === filters.plant)}
+              activePeriodKey={activePeriodKey}
+              activePeriodLabel={formatPeriodLabel(filters.year, activePeriodKey, language)}
+              plantName={filters.plant === 'ทั้งหมด' ? 'HTC Ref(泰国冰箱)' : filters.plant}
+              selectedProdLine={filters.prodLine}
+              upphSheet={upphSheet}
+              lineIdleSheet={lineIdleSheet}
+              monthlyEfficiency={dynamicMonthlyEfficiency}
+              actionItems={actionItems}
+              onNavigateToSheet={(tab) => setActiveTab(tab)}
+            />
+            <DailyTrendView
+              days={days}
+              lines={filteredLines}
             periodLabel={formatPeriodLabel(filters.year, activePeriodKey, language)}
             plantName={filters.plant === 'ทั้งหมด' ? 'HTC Ref(泰国冰箱)' : filters.plant}
             onUpdateCellValue={handleUpdateCellValue}
             onAddDay={handleAddDay}
             onOpenDatePeriod={() => setShowDatePeriodModal(true)}
             onSaveOnWeb={() => handleSaveOnWebNow()}
-            hasUnsavedChanges={hasUnsavedChanges}
-            isSyncing={isSyncing}
-          />
+              hasUnsavedChanges={hasUnsavedChanges}
+              isSyncing={isSyncing}
+            />
+          </>
         ) : activeTab === 'summary-efficiency' ? (
           /* Sheet 3: Summary Efficiency Line A & Line B (AVG & Actual YTD) */
           <SummaryEfficiencyView

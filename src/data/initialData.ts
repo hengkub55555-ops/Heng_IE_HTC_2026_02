@@ -9,6 +9,7 @@ import {
   LineIdleSheetData,
   SummaryPerformanceRow,
   PeriodStorageState,
+  StandardCapacityBenchmarkData,
 } from '../types/oec';
 import {
   syncUpphSheetWithDailyOec,
@@ -2183,4 +2184,85 @@ export const INITIAL_SUMMARY_PERFORMANCE_DATA: SummaryPerformanceRow[] =
     INITIAL_MONTHLY_EFFICIENCY,
     INITIAL_UPPH_SHEET_DATA
   );
+
+export const INITIAL_DEC_STANDARD_BENCHMARK: StandardCapacityBenchmarkData = {
+  plant: 'HTC Ref(泰国冰箱)',
+  period: '2026-12',
+  titleNote: 'ธันวาคม 2026 (วันที่ 1–17 · 12 วันทำการมาตรฐาน)',
+  days: [
+    {
+      day: 1,
+      weekday: 'TUE',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2512, workTime: 16, uphTarget: 162, uphAct: 159, uphDiff: -3 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 1985, workTime: 21, uphTarget: 105, uphAct: 96, uphDiff: -9 },
+    },
+    {
+      day: 2,
+      weekday: 'WEN',
+      lineA: { manpowerStd: 298, manpowerAct: 303, outputTarget: 3402, outputAct: 2601, workTime: 16, uphTarget: 162, uphAct: 165, uphDiff: 3 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 1876, workTime: 21, uphTarget: 105, uphAct: 91, uphDiff: -14 },
+    },
+    {
+      day: 3,
+      weekday: 'THU',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2126, workTime: 16, uphTarget: 162, uphAct: 136, uphDiff: -27 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2037, workTime: 21, uphTarget: 105, uphAct: 98, uphDiff: -7 },
+    },
+    {
+      day: 4,
+      weekday: 'FRI',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2359, workTime: 16, uphTarget: 162, uphAct: 152, uphDiff: -11 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2331, workTime: 21, uphTarget: 105, uphAct: 111, uphDiff: 6 },
+    },
+    {
+      day: 8,
+      weekday: 'TUE',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2177, workTime: 16, uphTarget: 162, uphAct: 138, uphDiff: -24 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2078, workTime: 21, uphTarget: 105, uphAct: 99, uphDiff: -6 },
+    },
+    {
+      day: 9,
+      weekday: 'WEN',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2334, workTime: 16, uphTarget: 162, uphAct: 148, uphDiff: -14 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2185, workTime: 21, uphTarget: 105, uphAct: 105, uphDiff: 0 },
+    },
+    {
+      day: 10,
+      weekday: 'THU',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 1898, workTime: 16, uphTarget: 162, uphAct: 120, uphDiff: -42 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2060, workTime: 21, uphTarget: 105, uphAct: 100, uphDiff: -5 },
+    },
+    {
+      day: 11,
+      weekday: 'FRI',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2515, workTime: 16, uphTarget: 162, uphAct: 159, uphDiff: -3 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2325, workTime: 21, uphTarget: 105, uphAct: 112, uphDiff: 7 },
+    },
+    {
+      day: 14,
+      weekday: 'MON',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 3140, workTime: 21, uphTarget: 162, uphAct: 150, uphDiff: -12 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2211, workTime: 21, uphTarget: 105, uphAct: 106, uphDiff: 1 },
+    },
+    {
+      day: 15,
+      weekday: 'TUE',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2787, workTime: 21, uphTarget: 162, uphAct: 133, uphDiff: -29 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 2216, workTime: 21, uphTarget: 105, uphAct: 106, uphDiff: 1 },
+    },
+    {
+      day: 16,
+      weekday: 'WEN',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2697, workTime: 21, uphTarget: 162, uphAct: 129, uphDiff: -33 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 1733, workTime: 18, uphTarget: 105, uphAct: 94, uphDiff: -11 },
+    },
+    {
+      day: 17,
+      weekday: 'THU',
+      lineA: { manpowerStd: 298, manpowerAct: 304, outputTarget: 3402, outputAct: 2605, workTime: 19, uphTarget: 162, uphAct: 140, uphDiff: -22 },
+      lineB: { manpowerStd: 366, manpowerAct: 368, outputTarget: 2205, outputAct: 1820, workTime: 19, uphTarget: 105, uphAct: 98, uphDiff: -7 },
+    },
+  ],
+};
+
 

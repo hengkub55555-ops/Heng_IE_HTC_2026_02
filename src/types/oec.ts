@@ -275,3 +275,30 @@ export interface WebSavedSnapshot {
   summaryPerformance?: SummaryPerformanceRow[];
 }
 
+export interface StandardCapacityLineDay {
+  manpowerStd: number;
+  manpowerAct: number;
+  outputTarget: number;
+  outputAct: number;
+  workTime: number;
+  uphTarget: number;
+  uphAct: number;
+  uphDiff: number;
+}
+
+export interface StandardCapacityDayRecord {
+  day: number;
+  weekday: string;
+  lineA: StandardCapacityLineDay;
+  lineB: StandardCapacityLineDay;
+}
+
+export interface StandardCapacityBenchmarkData {
+  plant: string;
+  period: string; // e.g. '2026-12'
+  titleNote?: string;
+  days: StandardCapacityDayRecord[];
+  updatedAt?: string;
+}
+
+

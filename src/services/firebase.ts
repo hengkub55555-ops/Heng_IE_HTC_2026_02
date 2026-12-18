@@ -20,7 +20,8 @@ import {
   EditableCustomSheet,
   UpphSheetData,
   LineIdleSheetData,
-  SummaryPerformanceRow
+  SummaryPerformanceRow,
+  StandardCapacityBenchmarkData
 } from '../types/oec';
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -93,6 +94,8 @@ export interface CloudDashboardPayload {
   upphSheet?: UpphSheetData;
   lineIdleSheet?: LineIdleSheetData;
   summaryPerformance?: SummaryPerformanceRow[];
+  standardBenchmark?: StandardCapacityBenchmarkData;
+  standardBenchmarksByPeriod?: Record<string, StandardCapacityBenchmarkData>;
   updatedAt?: string;
   updatedBy?: string;
 }

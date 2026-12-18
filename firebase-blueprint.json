@@ -22,6 +22,8 @@
         "upphSheet": { "type": "object" },
         "lineIdleSheet": { "type": "object" },
         "summaryPerformance": { "type": "array" },
+        "standardBenchmark": { "type": "object" },
+        "standardBenchmarksByPeriod": { "type": "object" },
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "lines", "days"]
