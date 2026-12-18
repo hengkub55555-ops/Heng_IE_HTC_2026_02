@@ -267,6 +267,15 @@ export const INITIAL_DEC_2026_DAYS: DayColumn[] = [
   { day: 4, weekday: 'FRI' },
   { day: 5, weekday: 'SAT' },
   { day: 7, weekday: 'MON' },
+  { day: 8, weekday: 'TUE' },
+  { day: 9, weekday: 'WEN' },
+  { day: 10, weekday: 'THU' },
+  { day: 11, weekday: 'FRI' },
+  { day: 12, weekday: 'SAT' },
+  { day: 14, weekday: 'MON' },
+  { day: 15, weekday: 'TUE' },
+  { day: 16, weekday: 'WEN' },
+  { day: 17, weekday: 'THU' },
 ];
 
 export const INITIAL_DEC_2026_LINES: LineOECData[] = [
@@ -276,12 +285,15 @@ export const INITIAL_DEC_2026_LINES: LineOECData[] = [
     prodLine: 'Line A',
     planning: {
       1: 10035, 2: 3979, 3: 3554, 4: 4293, 5: null, 7: 829,
+      8: 722, 9: 970, 10: 1508, 11: 2224, 12: null, 14: 439, 15: 1057, 16: 936, 17: 1115,
     },
     act: {
       1: 2512, 2: 2601, 3: 2126, 4: 2359, 5: null, 7: null,
+      8: 2177, 9: 2334, 10: 1898, 11: 2515, 12: null, 14: 3140, 15: 2787, 16: 2697, 17: 2605,
     },
     workTime: {
       1: 16, 2: 16, 3: 16, 4: 16, 5: null, 7: null,
+      8: 16, 9: 16, 10: 16, 11: 16, 12: null, 14: 21, 15: 21, 16: 21, 17: 19,
     },
   },
   {
@@ -289,13 +301,16 @@ export const INITIAL_DEC_2026_LINES: LineOECData[] = [
     plant: 'HTC Ref(泰国冰箱)',
     prodLine: 'Line B',
     planning: {
-      1: 6325, 2: 2320, 3: 2202, 4: 2051, 5: 1656, 7: null,
+      1: 6325, 2: 2242, 3: 2202, 4: 1895, 5: 1578, 7: null,
+      8: 2240, 9: 1480, 10: 1912, 11: 1618, 12: 1618, 14: 604, 15: 1561, 16: 1763, 17: 1925,
     },
     act: {
       1: 1985, 2: 1876, 3: 2037, 4: 2331, 5: 2034, 7: null,
+      8: 2078, 9: 2185, 10: 2060, 11: 2325, 12: 2112, 14: 2211, 15: 2216, 16: 1733, 17: 1820,
     },
     workTime: {
       1: 21, 2: 21, 3: 21, 4: 21, 5: 21, 7: null,
+      8: 21, 9: 21, 10: 21, 11: 21, 12: 21, 14: 21, 15: 21, 16: 18, 17: 19,
     },
   },
 ];
@@ -981,7 +996,7 @@ export const INITIAL_PERIOD_DATA: PeriodStorageState = {
   '2026-12': {
     lines: INITIAL_DEC_2026_LINES,
     days: INITIAL_DEC_2026_DAYS,
-    updatedAt: '2026-12-07T17:00:00.000Z',
+    updatedAt: '2026-12-17T23:00:00.000Z',
     note: 'ข้อมูลประจำเดือน 2026-12 (ธันวาคม)',
   },
 };
@@ -998,7 +1013,7 @@ export const INITIAL_MONTHLY_PRODUCTION: MonthlyTrendItem[] = [
   { month: '2026-09', lineA: 63252, lineB: 45602 },
   { month: '2026-10', lineA: 65587, lineB: 47380 },
   { month: '2026-11', lineA: 83841, lineB: 54305 },
-  { month: '2026-12', lineA: 9598, lineB: 10263 },
+  { month: '2026-12', lineA: 29751, lineB: 29003 },
 ];
 
 export const INITIAL_MONTHLY_UPH: MonthlyTrendItem[] = [
@@ -1013,7 +1028,7 @@ export const INITIAL_MONTHLY_UPH: MonthlyTrendItem[] = [
   { month: '2026-09', lineA: 127, lineB: 95 },
   { month: '2026-10', lineA: 136, lineB: 96 },
   { month: '2026-11', lineA: 163, lineB: 99 },
-  { month: '2026-12', lineA: 150, lineB: 98 },
+  { month: '2026-12', lineA: 142, lineB: 100 },
 ];
 
 export const INITIAL_ACTION_ITEMS: ActionItem[] = [
@@ -1215,17 +1230,17 @@ export const INITIAL_MONTHLY_EFFICIENCY: MonthlyEfficiencyRow[] = [
   {
     month: '2026-12',
     monthNameTh: 'ธ.ค. 2026',
-    lineAPlan: 22690,
-    lineAAct: 9598,
-    lineAUph: 150,
+    lineAPlan: 31661,
+    lineAAct: 29751,
+    lineAUph: 142,
     lineATargetUph: 110,
-    lineAWorkHours: 64,
-    lineBPlan: 14554,
-    lineBAct: 10263,
-    lineBUph: 98,
+    lineAWorkHours: 210,
+    lineBPlan: 28963,
+    lineBAct: 29003,
+    lineBUph: 100,
     lineBTargetUph: 100,
-    lineBWorkHours: 105,
-    notes: 'ข้อมูล ธ.ค. 2026 (วันที่ 1-7) ยอดผลิตรวม 19,861 ตัว (Plan 37,244, Line A UPH 150, Line B UPH 98)',
+    lineBWorkHours: 289,
+    notes: 'ข้อมูล ธ.ค. 2026 (วันที่ 1-17) ยอดผลิตรวม 58,754 ตัว (Plan 60,624, Line A UPH 142, Line B UPH 100)',
   },
 ];
 
@@ -2138,16 +2153,16 @@ const BASE_SUMMARY_PERFORMANCE_DATA: SummaryPerformanceRow[] = [
     id: 'sp-2026-12',
     period: '2026-12',
     periodLabelTh: 'ธ.ค. 2026 (MTD)',
-    totalPlan: 37244,
-    totalAct: 19861,
-    workHours: 169,
-    lineAUph: 150,
-    lineBUph: 98,
+    totalPlan: 60624,
+    totalAct: 58754,
+    workHours: 499,
+    lineAUph: 142,
+    lineBUph: 100,
     avgUph: 118,
     targetUph: 105,
-    lineAUpph: 20.16,
-    lineBUpph: 22.07,
-    avgUpph: 21.11,
+    lineAUpph: 20.83,
+    lineBUpph: 22.28,
+    avgUpph: 21.52,
     targetUpph: 16.5,
     attendance: 212,
     idleOver1MinHours: 0,
@@ -2157,7 +2172,7 @@ const BASE_SUMMARY_PERFORMANCE_DATA: SummaryPerformanceRow[] = [
     idleOver5MinHours: 0,
     idleOver5MinRate: 0,
     targetIdleRate: 7.0,
-    notes: 'ข้อมูลล่าสุด ธ.ค. 2026 (วันที่ 1-7) ยอดผลิตรวม 19,861 ตัว, UPH โรงงาน 118 (Line A 150, Line B 98)',
+    notes: 'ข้อมูลล่าสุด ธ.ค. 2026 (วันที่ 1-17) ยอดผลิตรวม 58,754 ตัว, UPH โรงงาน 118 (Line A 142, Line B 100)',
   },
 ];
 

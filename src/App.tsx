@@ -106,7 +106,7 @@ export default function App() {
   const STORAGE_KEY_SUMMARY_PERF = 'oec_summary_perf_v1';
   const STORAGE_KEY_OCT_SEEDED = 'oec_oct_2026_seeded_v1';
   const STORAGE_KEY_NOV_SEEDED = 'oec_nov_2026_seeded_v6';
-  const STORAGE_KEY_DEC_SEEDED = 'oec_dec_2026_seeded_v2';
+  const STORAGE_KEY_DEC_SEEDED = 'oec_dec_2026_seeded_v3';
   const STORAGE_KEY_SEP_SEEDED = 'oec_sep_2026_full_v2';
   const STORAGE_KEY_AUG_SEEDED = 'oec_aug_2026_seeded_v1';
   const STORAGE_KEY_JUL_SEEDED = 'oec_jul_2026_seeded_v1';
@@ -145,9 +145,8 @@ export default function App() {
   const hasFullDecemberData = (entry?: { days?: DayColumn[]; lines?: LineOECData[] }) => {
     return Boolean(
       entry?.days?.some(d => d.day === 1) &&
-      entry?.days?.some(d => d.day === 2) &&
-      entry?.days?.some(d => d.day === 5) &&
-      entry?.days?.some(d => d.day === 7) &&
+      entry?.days?.some(d => d.day === 12) &&
+      entry?.days?.some(d => d.day === 17) &&
       hasPeriodActualData(entry)
     );
   };
@@ -306,13 +305,15 @@ export default function App() {
       (m07 && m07.upphLineB < 5) ||
       (m09 && (m09.prodLineA === 58976 || m09.upphLineA < 5 || m09.upphLineB < 5)) ||
       !novMatrix?.days?.some(d => d.day === 30) ||
-      !decMatrix?.days?.some(d => d.day === 7) ||
+      !decMatrix?.days?.some(d => d.day === 17) ||
       (m11 &&
         (m11.prodLineA === 42340 ||
           m11.prodLineA === 49536 ||
           m11.prodLineA === 52919 ||
           m11.prodLineA === 64104)) ||
-      (m12 && m12.prodLineA === 5113 && m12.prodLineB === 3861)
+      (m12 &&
+        ((m12.prodLineA === 5113 && m12.prodLineB === 3861) ||
+          (m12.prodLineA === 9598 && m12.prodLineB === 10263)))
     );
   };
 
@@ -375,7 +376,9 @@ export default function App() {
           (r11.totalPlan === 83627 && r11.totalAct === 81197) ||
           (r11.totalPlan === 90624 && r11.totalAct === 86540) ||
           (r11.totalPlan === 109969 && r11.totalAct === 104380))) ||
-      (r12 && r12.totalPlan === 22659 && r12.totalAct === 8974)
+      (r12 &&
+        ((r12.totalPlan === 22659 && r12.totalAct === 8974) ||
+          (r12.totalPlan === 37244 && r12.totalAct === 19861)))
     );
   };
 
@@ -433,9 +436,12 @@ export default function App() {
                 existing.lineBAct === 40276 &&
                 existing.lineAPlan === 69085))) ||
           (mKey === '2026-12' &&
-            existing.lineAAct === 5113 &&
-            existing.lineBAct === 3861 &&
-            existing.lineAPlan === 14014))
+            ((existing.lineAAct === 5113 &&
+              existing.lineBAct === 3861 &&
+              existing.lineAPlan === 14014) ||
+              (existing.lineAAct === 9598 &&
+                existing.lineBAct === 10263 &&
+                existing.lineAPlan === 22690))))
       ) {
         map.set(mKey, initRow);
       }
@@ -706,7 +712,10 @@ export default function App() {
           const idx = parsed.findIndex(r => r.period === '2026-12');
           if (idx === -1) {
             parsed = [...parsed, initDec];
-          } else if (parsed[idx].totalPlan === 22659 && parsed[idx].totalAct === 8974) {
+          } else if (
+            (parsed[idx].totalPlan === 22659 && parsed[idx].totalAct === 8974) ||
+            (parsed[idx].totalPlan === 37244 && parsed[idx].totalAct === 19861)
+          ) {
             parsed = parsed.map((r, i) => (i === idx ? initDec : r));
           }
         }
@@ -1209,7 +1218,9 @@ export default function App() {
           if (initDecSummary) {
             mergedSummary = mergedSummary.some(r => r.period === '2026-12')
               ? mergedSummary.map(r =>
-                  r.period === '2026-12' && r.totalPlan === 22659 && r.totalAct === 8974
+                  r.period === '2026-12' &&
+                  ((r.totalPlan === 22659 && r.totalAct === 8974) ||
+                    (r.totalPlan === 37244 && r.totalAct === 19861))
                     ? initDecSummary
                     : r
                 )
